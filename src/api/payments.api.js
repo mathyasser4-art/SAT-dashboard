@@ -1,5 +1,6 @@
-// Payment requests: screenshots of InstaPay / Vodafone Cash transfers to approve or reject.
-// Approving activates the user's account until their plan ends (backend: src/services/payments.js)
+// Payment requests: screenshots of InstaPay / Vodafone Cash transfers. Uploading one activates the
+// user's account at once; the admin checks it here afterwards: confirms it, or revokes it (the plan's
+// days are taken back). Approve / reject are for screenshots that wait (backend: src/services/payments.js)
 const URL = '/api/payment/admin'
 
 // Sends the admin's login token when there is one (approving activates paid accounts). A token
@@ -24,6 +25,8 @@ export const getPendingCount = () => request('GET', `${URL}/count`).then(d => d.
 export const getPayments = (status) => request('GET', `${URL}?status=${encodeURIComponent(status)}`)
 export const approvePayment = (id, note) => request('PUT', `${URL}/${id}`, { action: 'approve', note })
 export const rejectPayment = (id, note) => request('PUT', `${URL}/${id}`, { action: 'reject', note })
+export const confirmPayment = (id) => request('PUT', `${URL}/${id}`, { action: 'confirm' })
+export const revokePayment = (id, note) => request('PUT', `${URL}/${id}`, { action: 'revoke', note })
 
 // Money that arrived without a screenshot: find the account by name, email or phone and activate it
 export const findAccounts = (q) => request('GET', `${URL}/accounts?q=${encodeURIComponent(q)}`).then(d => d.accounts || [])

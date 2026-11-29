@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { getPayments, approvePayment, rejectPayment } from '../../api/payments.api';
+import { getPayments, approvePayment, rejectPayment, confirmPayment, revokePayment } from '../../api/payments.api';
 import ActivateByHand from './ActivateByHand';
 import '../../reusable.css'
 import './Payments.css'
 
 const TABS = [
-    { status: 'pending', label: 'Waiting for review' },
+    // Accounts activated by themselves when the screenshot was uploaded, not looked at yet
+    { status: 'review', label: 'To check' },
+    { status: 'pending', label: 'Waiting for approval' },
     { status: 'approved', label: 'Approved' },
     { status: 'rejected', label: 'Rejected' },
 ];
@@ -15,9 +17,10 @@ const PLAN_NAMES = { monthly: 'Monthly', yearly: 'Yearly' };
 const when = (d) => d ? new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
 const day = (d) => d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 
-const PaymentRow = ({ p, onApprove, onReject, busy }) => {
+const PaymentRow = ({ p, onApprove, onReject, onConfirm, onRevoke, busy }) => {
     const [reason, setReason] = useState('');
     const u = p.user || {};
+    const toCheck = p.status === 'approved' && p.autoApproved && !p.checkedAt;
     const activeUntil = u.isSubscribed && u.subscriptionExpiresAt && new Date(u.subscriptionExpiresAt) > new Date() ? day(u.subscriptionExpiresAt) : '';
     return (
         <li className={`pay-item pay-${p.status}`}>
@@ -47,6 +50,8 @@ const PaymentRow = ({ p, onApprove, onReject, busy }) => {
                     <strong className="pay-amount">{Number(p.amount).toLocaleString('en-US')} {p.currency || 'EGP'}</strong>
                     <span className="pay-chip">{PLAN_NAMES[p.plan] || p.plan}</span>
                     <span className="pay-chip pay-chip-method">{METHODS[p.method] || p.method}</span>
+                    {p.autoApproved && <span className={`pay-chip ${toCheck ? 'pay-chip-auto' : 'pay-chip-method'}`} title="Activated automatically when the screenshot was uploaded">{toCheck ? 'Activated automatically: check it' : 'Activated automatically · checked'}</span>}
+                    {p.revokedAt && <span className="pay-chip pay-chip-revoked">Revoked</span>}
                     {p.code && <span className="pay-chip pay-chip-code" title={`${p.discountPercent}% off with a partner's code`}>{p.code} −{p.discountPercent}%</span>}
                     <span className="pay-date">{when(p.createdAt)}</span>
                 </div>
@@ -59,10 +64,24 @@ const PaymentRow = ({ p, onApprove, onReject, busy }) => {
                     {!p.code && u.referralCode && <><dt>Came with code</dt><dd>{u.referralCode} (not used on this payment)</dd></>}
                     {p.note && <><dt>Note</dt><dd dir="auto">{p.note}</dd></>}
                     {activeUntil && <><dt>Now active until</dt><dd>{activeUntil}</dd></>}
-                    {p.status === 'approved' && p.activatedUntil && <><dt>Activated until</dt><dd>{day(p.activatedUntil)} (approved {when(p.reviewedAt)})</dd></>}
+                    {p.status === 'pending' && p.adminNote && <><dt>Why it waits</dt><dd className="pay-warn">{p.adminNote}</dd></>}
+                    {p.status === 'approved' && p.activatedUntil && <><dt>Activated until</dt><dd>{day(p.activatedUntil)} ({p.autoApproved ? 'activated automatically' : 'approved'} {when(p.reviewedAt)})</dd></>}
                     {p.status === 'approved' && !p.receiptUrl && p.adminNote && <><dt>How</dt><dd>{p.adminNote}</dd></>}
-                    {p.status === 'rejected' && <><dt>Rejected</dt><dd>{p.adminNote} ({when(p.reviewedAt)})</dd></>}
+                    {p.status === 'rejected' && <><dt>{p.revokedAt ? 'Revoked' : 'Rejected'}</dt><dd>{p.adminNote} ({when(p.revokedAt || p.reviewedAt)})</dd></>}
                 </dl>
+                {p.status === 'approved' && p.receiptUrl && (
+                    <div className="pay-actions">
+                        {toCheck && (
+                            <button type="button" className="pay-approve" disabled={busy} onClick={() => onConfirm(p)}>
+                                <i className="fa fa-check" aria-hidden="true"></i> The money arrived
+                            </button>
+                        )}
+                        <input type="text" value={reason} maxLength={500} onChange={e => setReason(e.target.value)} placeholder="Reason, e.g. No money arrived from this number" dir="auto" />
+                        <button type="button" className="pay-reject" disabled={busy || !reason.trim()} onClick={() => onRevoke(p, reason)}>
+                            <i className="fa fa-ban" aria-hidden="true"></i> Revoke and switch off
+                        </button>
+                    </div>
+                )}
                 {p.status !== 'approved' && (
                     <div className="pay-actions">
                         <button type="button" className="pay-approve" disabled={busy} onClick={() => onApprove(p)}>
@@ -83,14 +102,17 @@ const PaymentRow = ({ p, onApprove, onReject, busy }) => {
     );
 };
 
-// Users who paid by InstaPay or Vodafone Cash: check the screenshot against the money received,
-// then approve (activates the account) or reject (the user sees the reason and can try again)
+// Users who paid by InstaPay or Vodafone Cash. Uploading the screenshot activates the account at once;
+// "To check" lists them: check the screenshot against the money received, then confirm it, or revoke it
+// (the plan's days are taken back and the user sees the reason). Screenshots that wait (the same picture
+// sent twice, or a second one before the first is checked) are approved or rejected as before.
 const Payments = () => {
     const [searchParams] = useSearchParams();
-    const [view, setView] = useState('pending');
+    const [view, setView] = useState('review');
     const [items, setItems] = useState([]);
     const [counts, setCounts] = useState({});
     const [payTo, setPayTo] = useState(null);
+    const [autoActivate, setAutoActivate] = useState(true);
     const [loading, setLoading] = useState(true);
     const [busy, setBusy] = useState(false);
     const [status, setStatus] = useState(null);
@@ -98,7 +120,7 @@ const Payments = () => {
     const load = useCallback((v) => {
         setLoading(true);
         getPayments(v)
-            .then(d => { setItems(d.items || []); setCounts(d.counts || {}); setPayTo(d.payTo || null); })
+            .then(d => { setItems(d.items || []); setCounts(d.counts || {}); setPayTo(d.payTo || null); setAutoActivate(d.autoActivate !== false); })
             .catch(e => setStatus({ error: true, text: e.message }))
             .finally(() => setLoading(false));
     }, []);
@@ -125,13 +147,36 @@ const Payments = () => {
         finally { setBusy(false); }
     };
 
+    const confirm = async (p) => {
+        setStatus(null); setBusy(true);
+        try {
+            await confirmPayment(p._id);
+            setStatus({ text: `Checked. ${p.user?.userName || 'The user'}'s account stays active.` });
+            load(view);
+        } catch (e) { setStatus({ error: true, text: e.message }); }
+        finally { setBusy(false); }
+    };
+    const revoke = async (p, reason) => {
+        const name = p.user?.userName || 'this user';
+        if (!window.confirm(`Revoke this payment? The ${PLAN_NAMES[p.plan]?.toLowerCase()} plan's days are taken off ${name}'s account, and they see your reason.`)) return;
+        setStatus(null); setBusy(true);
+        try {
+            await revokePayment(p._id, reason.trim());
+            setStatus({ text: `Revoked. The time was taken off ${name}'s account and they were told why.` });
+            load(view);
+        } catch (e) { setStatus({ error: true, text: e.message }); }
+        finally { setBusy(false); }
+    };
+
     return (
         <div className="pay-container">
             <h1 className="pay-heading"><i className="fa fa-money" aria-hidden="true"></i> Payments</h1>
             <p className="pay-intro">
                 Users send 200 EGP (monthly) or 1000 EGP (yearly) by InstaPay or Vodafone Cash
                 {payTo ? <> to <strong dir="ltr">{payTo.number}</strong></> : null}, then upload a screenshot of the transfer.
-                Check that the money arrived, then approve to activate their account.
+                {autoActivate
+                    ? <>The account is <strong>activated automatically</strong> as soon as the screenshot is uploaded. Check each one under <em>To check</em>: if the money arrived, press <em>The money arrived</em>; if not, revoke it and the plan's days are taken back.</>
+                    : <>Check that the money arrived, then approve to activate their account.</>}
                 A payment made with a partner's discount code shows the code and the lower amount to receive.
                 Make the codes and see what each partner brought on the <Link to="/codes">Discount codes</Link> page.
             </p>
@@ -141,7 +186,7 @@ const Payments = () => {
             <div className="pay-tabs" role="tablist">
                 {TABS.map(tab => (
                     <button key={tab.status} type="button" role="tab" aria-selected={view === tab.status} className={view === tab.status ? 'active' : ''} onClick={() => setView(tab.status)}>
-                        {tab.label}{counts[tab.status] ? <span className={`pay-count ${tab.status === 'pending' ? 'pay-count-alert' : ''}`}>{counts[tab.status]}</span> : null}
+                        {tab.label}{counts[tab.status] ? <span className={`pay-count ${['pending', 'review'].includes(tab.status) ? 'pay-count-alert' : ''}`}>{counts[tab.status]}</span> : null}
                     </button>
                 ))}
             </div>
@@ -151,10 +196,10 @@ const Payments = () => {
             {loading ? (
                 <div className='d-flex justify-content-center'><span className="page-loader"></span></div>
             ) : items.length === 0 ? (
-                <p className="pay-intro">{view === 'pending' ? 'No payments waiting for review.' : 'Nothing here yet.'}</p>
+                <p className="pay-intro">{view === 'review' ? 'Nothing to check: every automatic activation has been checked.' : view === 'pending' ? 'No payments waiting for approval.' : 'Nothing here yet.'}</p>
             ) : (
                 <ul className="pay-list">
-                    {items.map(p => <PaymentRow key={p._id} p={p} onApprove={approve} onReject={reject} busy={busy} />)}
+                    {items.map(p => <PaymentRow key={p._id} p={p} onApprove={approve} onReject={reject} onConfirm={confirm} onRevoke={revoke} busy={busy} />)}
                 </ul>
             )}
         </div>

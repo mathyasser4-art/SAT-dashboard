@@ -28,7 +28,9 @@ const AddQuestion = () => {
     const [mcqAnswerSe, setMcqAnswerSe] = useState('')
     const [mcqAnswerTh, setMcqAnswerTh] = useState('')
     const [mcqAnswerFr, setMcqAnswerFr] = useState('')
-    const [correctAnswer, setCorrectAnswer] = useState('')
+    // Which option is the correct one (0-3). Its text is read when the question is saved, so editing the
+    // option after choosing it keeps the two the same
+    const [correctIndex, setCorrectIndex] = useState(0)
     const [questionType, setQuestionType] = useState('Essay Question')
     const [autoCorrect, setAutoCorrect] = useState(false)
     const [mcqAnswerFrPic, setMcqAnswerFrPic] = useState()
@@ -115,11 +117,7 @@ const AddQuestion = () => {
                 })
             }
             if (questionType === 'MCQ Question') {
-                if (correctAnswer === '') {
-                    data.append('correctAnswer', mcqAnswerFs)
-                } else {
-                    data.append('correctAnswer', correctAnswer)
-                }
+                data.append('correctAnswer', [mcqAnswerFs, mcqAnswerSe, mcqAnswerTh, mcqAnswerFr][correctIndex])
                 data.append('wrongAnswer', mcqAnswerFs)
                 data.append('wrongAnswer', mcqAnswerSe)
                 data.append('wrongAnswer', mcqAnswerTh)
@@ -180,6 +178,7 @@ const AddQuestion = () => {
         setMcqAnswerFs('')
         setMcqAnswerSe('')
         setMcqAnswerTh('')
+        setCorrectIndex(0)
         setPreviewCorrectAP('')
         setPreviewWrongAPFs('')
         setPreviewWrongAPSe('')
@@ -190,10 +189,6 @@ const AddQuestion = () => {
 
     const handleChecked = (value) => {
         setQuestionType(value);
-    }
-
-    const checkedCorrecrAnswer = (value) => {
-        setCorrectAnswer(value)
     }
 
     return (
@@ -264,7 +259,7 @@ const AddQuestion = () => {
 
                     <div className='mcq-input'>
                         <div className='d-flex align-items-center answer-toggel'>
-                            <input type="radio" id="correct_1" defaultChecked value={mcqAnswerFs} name="coorect-answer" onChange={e => checkedCorrecrAnswer(e.target.value)} />
+                            <input type="radio" id="correct_1" checked={correctIndex === 0} name="coorect-answer" onChange={() => setCorrectIndex(0)} />
                             <p>Answer 1 (Correct answer)</p>
                         </div>
                         <RichTextEditor
@@ -275,7 +270,7 @@ const AddQuestion = () => {
                     </div>
                     <div className='mcq-input'>
                         <div className='d-flex align-items-center answer-toggel'>
-                            <input type="radio" id="correct_2" value={mcqAnswerSe} name="coorect-answer" onChange={e => checkedCorrecrAnswer(e.target.value)} />
+                            <input type="radio" id="correct_2" checked={correctIndex === 1} name="coorect-answer" onChange={() => setCorrectIndex(1)} />
                             <p>Answer 2 (Correct answer)</p>
                         </div>
                         <RichTextEditor
@@ -286,7 +281,7 @@ const AddQuestion = () => {
                     </div>
                     <div className='mcq-input'>
                         <div className='d-flex align-items-center answer-toggel'>
-                            <input type="radio" id="correct_3" value={mcqAnswerTh} name="coorect-answer" onChange={e => checkedCorrecrAnswer(e.target.value)} />
+                            <input type="radio" id="correct_3" checked={correctIndex === 2} name="coorect-answer" onChange={() => setCorrectIndex(2)} />
                             <p>Answer 3 (Correct answer)</p>
                         </div>
                         <RichTextEditor
@@ -297,7 +292,7 @@ const AddQuestion = () => {
                     </div>
                     <div className='mcq-input'>
                         <div className='d-flex align-items-center answer-toggel'>
-                            <input type="radio" id="correct_4" value={mcqAnswerFr} name="coorect-answer" onChange={e => checkedCorrecrAnswer(e.target.value)} />
+                            <input type="radio" id="correct_4" checked={correctIndex === 3} name="coorect-answer" onChange={() => setCorrectIndex(3)} />
                             <p>Answer 4 (Correct answer)</p>
                         </div>
                         <RichTextEditor

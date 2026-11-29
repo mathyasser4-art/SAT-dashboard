@@ -33,7 +33,9 @@ const UpdateQuestion = () => {
     const [mcqAnswerSe, setMcqAnswerSe] = useState('')
     const [mcqAnswerTh, setMcqAnswerTh] = useState('')
     const [mcqAnswerFr, setMcqAnswerFr] = useState('')
-    const [correctAnswer, setCorrectAnswer] = useState('')
+    // Which option is the correct one (0-3). Its text is read when the question is saved, so editing the
+    // option after choosing it keeps the two the same
+    const [correctIndex, setCorrectIndex] = useState(0)
     const [questionReports, setQuestionReports] = useState([])
 
     const { questionID, questionTypeID, unitID, questionTypeName, subjectID } = useParams()
@@ -50,6 +52,16 @@ const UpdateQuestion = () => {
         // The question's points are not shown: every question is worth 1 mark
         await getQuestionDetails(questionID, setQuestionDetails, setLoading, setQuestion, setAllAnswer, () => {}, setQuestionType, setMcqAnswerFs, setMcqAnswerSe, setMcqAnswerTh, setMcqAnswerFr, setExplanation)
     }
+
+    // The saved correct answer is selected when the question opens (the options are filled as getQuestionDetails
+    // fills them: the first three, then the last). None is selected when it matches no option: the admin chooses one.
+    useEffect(() => {
+        if (!questionDetails || questionDetails.typeOfAnswer !== 'MCQ') return
+        const options = questionDetails.wrongAnswer || []
+        const shown = [options[0], options[1], options[2], options[options.length - 1]]
+        const correct = String(questionDetails.correctAnswer || '').trim().toLowerCase()
+        setCorrectIndex(shown.findIndex(o => o != null && String(o).trim().toLowerCase() === correct))
+    }, [questionDetails])
 
     // Strips HTML tags to check if editor content is effectively empty
     const isQuestionEmpty = (html) => !html || html.replace(/<(.|\n)*?>/g, '').trim() === ''
@@ -84,6 +96,8 @@ const UpdateQuestion = () => {
             || (isQuestionEmpty(mcqAnswerSe) && questionType === 'MCQ')
             || (isQuestionEmpty(mcqAnswerTh) && questionType === 'MCQ')) {
             setserverOperationError('Enter the question data first!')
+        } else if (questionType === 'MCQ' && correctIndex < 0) {
+            setserverOperationError('Choose the correct answer first!')
         } else {
             const data = new FormData()
             if (questionPic) {
@@ -97,11 +111,7 @@ const UpdateQuestion = () => {
                 })
             }
             if (questionType == 'MCQ') {
-                if (correctAnswer == '') {
-                    data.append('correctAnswer', mcqAnswerFs)
-                } else {
-                    data.append('correctAnswer', correctAnswer)
-                }
+                data.append('correctAnswer', [mcqAnswerFs, mcqAnswerSe, mcqAnswerTh, mcqAnswerFr][correctIndex])
                 data.append('wrongAnswer', mcqAnswerFs)
                 data.append('wrongAnswer', mcqAnswerSe)
                 data.append('wrongAnswer', mcqAnswerTh)
@@ -129,10 +139,6 @@ const UpdateQuestion = () => {
         } else {
             setserverOperationError('Upload the answer picture first!')
         }
-    }
-
-    const checkedCorrecrAnswer = (value) => {
-        setCorrectAnswer(value)
     }
 
     const handleUpadteAutoCorrect = () => {
@@ -218,7 +224,7 @@ const UpdateQuestion = () => {
                 </div> : (questionType == 'MCQ') ? <div className="keyboard mcq-answer d-flex">
                         <div className='mcq-input'>
                             <div className='d-flex align-items-center answer-toggel'>
-                                <input type="radio" id="correct_1" defaultChecked value={mcqAnswerFs} name="correct-answer" onChange={e => checkedCorrecrAnswer(e.target.value)} />
+                                <input type="radio" id="correct_1" checked={correctIndex === 0} name="correct-answer" onChange={() => setCorrectIndex(0)} />
                                 <p>Answer 1 (Correct answer)</p>
                             </div>
                             <RichTextEditor
@@ -229,7 +235,7 @@ const UpdateQuestion = () => {
                         </div>
                         <div className='mcq-input'>
                             <div className='d-flex align-items-center answer-toggel'>
-                                <input type="radio" id="correct_2" value={mcqAnswerSe} name="correct-answer" onChange={e => checkedCorrecrAnswer(e.target.value)} />
+                                <input type="radio" id="correct_2" checked={correctIndex === 1} name="correct-answer" onChange={() => setCorrectIndex(1)} />
                                 <p>Answer 2 (Correct answer)</p>
                             </div>
                             <RichTextEditor
@@ -240,7 +246,7 @@ const UpdateQuestion = () => {
                         </div>
                         <div className='mcq-input'>
                             <div className='d-flex align-items-center answer-toggel'>
-                                <input type="radio" id="correct_3" value={mcqAnswerTh} name="correct-answer" onChange={e => checkedCorrecrAnswer(e.target.value)} />
+                                <input type="radio" id="correct_3" checked={correctIndex === 2} name="correct-answer" onChange={() => setCorrectIndex(2)} />
                                 <p>Answer 3 (Correct answer)</p>
                             </div>
                             <RichTextEditor
@@ -251,7 +257,7 @@ const UpdateQuestion = () => {
                         </div>
                         <div className='mcq-input'>
                             <div className='d-flex align-items-center answer-toggel'>
-                                <input type="radio" id="correct_4" value={mcqAnswerFr} name="correct-answer" onChange={e => checkedCorrecrAnswer(e.target.value)} />
+                                <input type="radio" id="correct_4" checked={correctIndex === 3} name="correct-answer" onChange={() => setCorrectIndex(3)} />
                                 <p>Answer 4 (Correct answer)</p>
                             </div>
                             <RichTextEditor

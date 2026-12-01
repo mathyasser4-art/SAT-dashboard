@@ -305,7 +305,7 @@ const Chapter = () => {
     // The lesson's skills (ChapterSkills.js), and one question put under another of them on its row
     const lessonSkills = chapterDetails.skills || []
     const skillOf = skillByQuestion(lessonSkills)
-    const setLessonSkills = (skills) => setChapterDetails(details => ({ ...details, skills }))
+    const setLessonSkills = (skills) => setChapterDetails(details => ({ ...details, skills, skillsError: undefined }))
     const chooseQuestionSkill = (questionId, title) => {
         if (!title) return
         moveQuestionToSkill(chapterID, questionId, title)
@@ -334,6 +334,7 @@ const Chapter = () => {
                 skills={lessonSkills}
                 questions={(chapterDetails.questions || []).filter(Boolean)}
                 onSkills={setLessonSkills}
+                lastError={chapterDetails.skillsError}
             />
             {chapterDetails.questions?.map((item, index) => {
                 return (

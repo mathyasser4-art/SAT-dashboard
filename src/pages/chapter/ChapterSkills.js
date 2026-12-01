@@ -15,7 +15,8 @@ export const skillByQuestion = (skills) => {
 // divides the lesson (or sorts its new questions, or divides it again from the start); the admin renames, reorders,
 // adds and removes skills. Each question's own skill is chosen on its row (Chapter.js).
 // skills: [{ title, questions }]; onSkills(skills) is called with the lesson's skills after every change
-const ChapterSkills = ({ chapterID, skills = [], questions = [], onSkills }) => {
+// lastError: why the AI could not divide the lesson the last time it tried on its own (chapter.skillsError)
+const ChapterSkills = ({ chapterID, skills = [], questions = [], onSkills, lastError }) => {
     const [busy, setBusy] = useState('')
     const [error, setError] = useState(null)
     const [rows, setRows] = useState(null)
@@ -90,13 +91,16 @@ const ChapterSkills = ({ chapterID, skills = [], questions = [], onSkills }) => 
             </div>
 
             {error && <p className="text-error">{error}</p>}
+            {!error && lastError && !tooShort && (skills.length === 0 || unsorted > 0) && (
+                <p className="text-error">The AI could not divide this lesson the last time it tried: {lastError}</p>
+            )}
 
             {!rows && skills.length === 0 && (
                 tooShort ? (
                     <p className="chapter-skills-note">A lesson needs at least {MIN_SKILL_QUESTIONS} questions to be divided into skills.</p>
                 ) : (
                     <div className="chapter-skills-empty">
-                        <p className="chapter-skills-note">This lesson is not divided into skills yet. The AI divides it the first time a student opens it, or now:</p>
+                        <p className="chapter-skills-note">This lesson is not divided into skills yet. The AI divides every lesson on its own, one at a time, or now:</p>
                         <button type="button" className="chapter-skills-btn primary" onClick={() => divide(false)} disabled={Boolean(busy)}>
                             {busy === 'sort' ? loader : 'Divide into skills with AI'}
                         </button>
@@ -115,7 +119,7 @@ const ChapterSkills = ({ chapterID, skills = [], questions = [], onSkills }) => 
                 </ol>
             )}
             {!rows && unsorted > 0 && skills.length > 0 && (
-                <p className="chapter-skills-note">{unsorted} question{unsorted === 1 ? ' is' : 's are'} under no skill yet: the AI sorts {unsorted === 1 ? 'it' : 'them'} the next time a student opens the lesson, or choose a skill on {unsorted === 1 ? 'its' : 'their'} row.</p>
+                <p className="chapter-skills-note">{unsorted} question{unsorted === 1 ? ' is' : 's are'} under no skill yet: the AI sorts {unsorted === 1 ? 'it' : 'them'} on its own soon, or choose a skill on {unsorted === 1 ? 'its' : 'their'} row.</p>
             )}
 
             {rows && (

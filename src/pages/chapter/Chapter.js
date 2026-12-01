@@ -10,6 +10,8 @@ import getUnit from '../../api/getUnit.api'
 import addQuestion from '../../api/addQuestion.api'
 import updateQuestion from '../../api/updateQuestion.api'
 import getReportedQuestions from '../../api/getReportedQuestions.api'
+import { moveQuestionToSkill } from '../../api/chapterSkills.api'
+import ChapterSkills, { skillByQuestion } from './ChapterSkills'
 import '../../reusable.css'
 import './Chapter.css'
 
@@ -300,6 +302,17 @@ const Chapter = () => {
         }
     }
 
+    // The lesson's skills (ChapterSkills.js), and one question put under another of them on its row
+    const lessonSkills = chapterDetails.skills || []
+    const skillOf = skillByQuestion(lessonSkills)
+    const setLessonSkills = (skills) => setChapterDetails(details => ({ ...details, skills }))
+    const chooseQuestionSkill = (questionId, title) => {
+        if (!title) return
+        moveQuestionToSkill(chapterID, questionId, title)
+            .then(setLessonSkills)
+            .catch(error => window.alert(error.message))
+    }
+
     const selectedUnit = getSelectedUnit()
     const selectedChapter = getSelectedChapter()
     const subjectOptions = getSubjectOptions()
@@ -316,6 +329,12 @@ const Chapter = () => {
                     <i onClick={openDeleteChapterPopup} className="fa fa-trash-o" aria-hidden="true"></i>
                 </div>
             </div>
+            <ChapterSkills
+                chapterID={chapterID}
+                skills={lessonSkills}
+                questions={(chapterDetails.questions || []).filter(Boolean)}
+                onSkills={setLessonSkills}
+            />
             {chapterDetails.questions?.map((item, index) => {
                 return (
                     <div key={item._id} className='question d-flex justify-content-space-between align-items-center'>
@@ -346,6 +365,20 @@ const Chapter = () => {
                             <div className='question-text' dangerouslySetInnerHTML={{ __html: item.question }} />
                         </div>
                         <div className='question-actions'>
+                            {lessonSkills.length > 0 && (
+                                <select
+                                    className={`question-skill-select ${skillOf.has(item._id) ? '' : 'is-none'}`}
+                                    value={skillOf.get(item._id) || ''}
+                                    onChange={e => chooseQuestionSkill(item._id, e.target.value)}
+                                    title="The skill this question practises"
+                                    aria-label="The skill this question practises"
+                                >
+                                    {!skillOf.has(item._id) && <option value=''>No skill yet</option>}
+                                    {lessonSkills.map((s, i) => (
+                                        <option key={s.title} value={s.title}>{`${i + 1}. ${s.title}`}</option>
+                                    ))}
+                                </select>
+                            )}
                             <Link to={`/updateQuestion/${questionTypeName}/${item._id}/${questionTypeID}/${unitID}/${subjectID}`}><i className="fa fa-pencil icon" aria-hidden="true"></i></Link>
                             <i onClick={() => openDeleteQuestionPopup(item._id)} className="fa fa-trash-o" aria-hidden="true"></i>
                             <Link to={`/addQuestion/${questionTypeName}/${chapterDetails.chapterName}/${chapterID}/${questionTypeID}/${unitID}/${subjectID}/${index}`}><i className="fa fa-plus icon" aria-hidden="true"></i></Link>

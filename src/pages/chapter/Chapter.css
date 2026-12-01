@@ -137,3 +137,189 @@
 .move-question-btn {
     background-color: rgb(0, 108, 210) !important;
 }
+
+/* The lesson's skills (ChapterSkills.js) */
+.chapter-skills {
+    background-color: #fff;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.2), 0 3px 8px 0 rgba(0, 0, 0, 0.19);
+    border-left: 4px solid rgb(100, 0, 200);
+    padding: 1rem 1.2rem;
+    margin: 1rem 0 1.5rem;
+    border-radius: 5px;
+}
+
+.chapter-skills-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.chapter-skills-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-weight: bold;
+    color: rgb(100, 0, 200);
+}
+
+.chapter-skills-count {
+    min-width: 1.5rem;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: rgb(100, 0, 200);
+    color: #fff;
+    font-size: 0.8rem;
+    line-height: 1.5rem;
+    text-align: center;
+}
+
+.chapter-skills-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.chapter-skills-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.1rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    color: #1e293b;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.chapter-skills-btn:hover:not(:disabled) {
+    border-color: rgb(100, 0, 200);
+}
+
+.chapter-skills-btn.primary {
+    border-color: rgb(100, 0, 200);
+    background: rgb(100, 0, 200);
+    color: #fff;
+}
+
+.chapter-skills-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.chapter-skills-note {
+    margin: 0.6rem 0 0;
+    color: #475569;
+    font-size: 0.9rem;
+}
+
+.chapter-skills-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+}
+
+.chapter-skills-list {
+    margin: 0.7rem 0 0;
+    padding-left: 1.4rem;
+}
+
+.chapter-skills-list li {
+    padding: 0.2rem 0;
+}
+
+.chapter-skill-name {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.chapter-skill-questions {
+    margin-left: 0.6rem;
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+.chapter-skills-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+}
+
+.chapter-skill-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.chapter-skill-number {
+    width: 1.6rem;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.chapter-skill-row input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.chapter-skill-icon {
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.chapter-skill-icon:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.chapter-skill-icon.danger {
+    color: #dc2626;
+}
+
+.chapter-skill-icon i {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+/* A question's skill, on its row */
+.question-skill-select {
+    flex-shrink: 0;
+    max-width: 16rem;
+    margin: 0 0.5rem 0 0;
+    padding: 0.25rem 0.4rem;
+    border: 1px solid #c4b5fd;
+    border-radius: 6px;
+    background: #f5f3ff;
+    color: #5b21b6;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.question-skill-select.is-none {
+    border-color: #fcd34d;
+    background: #fffbeb;
+    color: #92400e;
+}
+
+@media (max-width: 700px) {
+    .chpater-container {
+        padding: 6rem 1rem;
+    }
+}

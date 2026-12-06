@@ -10,6 +10,7 @@ import Subject from './pages/subject/Subject'
 import School from './pages/school/School'
 import Users from './pages/users/Users'
 import Notices from './pages/notices/Notices'
+import Assistants from './pages/assistants/Assistants'
 import Feedback from './pages/feedback/Feedback'
 import Payments from './pages/payments/Payments'
 import DiscountCodes from './pages/discountCodes/DiscountCodes'
@@ -33,6 +34,7 @@ function App() {
         <Route path='/school' element={<School />} />
         <Route path='/users' element={<Users />} />
         <Route path='/notices' element={<Notices />} />
+        <Route path='/assistants' element={<Assistants />} />
         <Route path='/feedback' element={<Feedback />} />
         <Route path='/payments' element={<Payments />} />
         <Route path='/codes' element={<DiscountCodes />} />

@@ -11,6 +11,10 @@ const request = async (method, url, body) => {
         body: body ? JSON.stringify(body) : undefined,
     })
     const data = await response.json().catch(() => null)
+    // These always need the admin's own sign-in
+    if (response.status === 401 || response.status === 403) {
+        throw new Error('Log out of the dashboard and log in again as the admin to manage teacher assistants.')
+    }
     if (!response.ok || !data || data.message !== 'success') {
         throw new Error((data && data.message) || `Request failed (${response.status})`)
     }

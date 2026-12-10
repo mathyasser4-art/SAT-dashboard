@@ -49,6 +49,7 @@ const Navbar = () => {
                     <Link to={'/feedback'} title="Feedback and the homepage's Wall of Love"><i className="fa fa-heart" aria-hidden="true" style={{ color: '#f43f5e' }}></i></Link>
                     <Link to={'/notices'} title="Send a notice to the website's users"><i className="fa fa-bullhorn" aria-hidden="true"></i></Link>
                     <Link to={'/assistants'} title="Assistants: who answer the students' Ask questions"><i className="fa fa-life-ring" aria-hidden="true" style={{ color: '#0d9488' }}></i></Link>
+                    <Link to={'/teacher-assistants'} title="Teacher assistants: accounts that work as a teacher (e.g. Mr. Shahin)"><i className="fa fa-users" aria-hidden="true" style={{ color: '#7c3aed' }}></i></Link>
                     <Link to={'/users'}><i className="fa fa-user" aria-hidden="true"></i></Link>
                     <Link to={'/school'}><i className="fa fa-graduation-cap" aria-hidden="true"></i></Link>
                 </div>

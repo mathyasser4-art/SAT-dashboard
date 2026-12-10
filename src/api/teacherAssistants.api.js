@@ -11,9 +11,11 @@ const request = async (method, url, body) => {
         body: body ? JSON.stringify(body) : undefined,
     })
     const data = await response.json().catch(() => null)
-    // These always need the admin's own sign-in
-    if (response.status === 401 || response.status === 403) {
-        throw new Error('Log out of the dashboard and log in again as the admin to manage teacher assistants.')
+    // These always need the platform admin's own sign-in (the page then shows its sign-in box)
+    if (response.status === 401 || response.status === 403 || response.status === 404 && data && /user is not found/.test(data.message || '')) {
+        const err = new Error(response.status === 403 && data && data.message ? data.message : 'Sign in with the platform admin account.')
+        err.needsSignIn = true
+        throw err
     }
     if (!response.ok || !data || data.message !== 'success') {
         throw new Error((data && data.message) || `Request failed (${response.status})`)
@@ -25,3 +27,15 @@ export const getTeacherAssistants = () => request('GET', URL)
 export const createTeacherAssistant = (assistant) => request('POST', URL, assistant)
 export const updateTeacherAssistant = (id, changes) => request('PUT', `${URL}/${id}`, changes)
 export const deleteTeacherAssistant = (id) => request('DELETE', `${URL}/${id}`)
+
+// Signs the dashboard in with the platform admin account (role Admin); keeps the token like the old login page
+export const adminSignIn = async (email, password) => {
+    const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: String(email || '').trim(), password }),
+    })
+    const data = await response.json().catch(() => null)
+    if (!data || data.message !== 'success' || !data.userToken) throw new Error((data && data.message) || `Sign-in failed (${response.status})`)
+    localStorage.setItem('O_authDB', data.userToken)
+}

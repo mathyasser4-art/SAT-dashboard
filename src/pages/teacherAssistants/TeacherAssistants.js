@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getTeacherAssistants, createTeacherAssistant, updateTeacherAssistant, deleteTeacherAssistant } from '../../api/teacherAssistants.api';
+import { getTeacherAssistants, createTeacherAssistant, updateTeacherAssistant, deleteTeacherAssistant, adminSignIn } from '../../api/teacherAssistants.api';
 import '../../reusable.css'
 import '../notices/Notices.css'
 import '../assistants/Assistants.css'
@@ -17,6 +17,10 @@ const TeacherAssistants = () => {
     const [form, setForm] = useState(EMPTY);
     const [saving, setSaving] = useState(false);
     const [status, setStatus] = useState(null);
+    // This page needs the platform admin's own sign-in
+    const [signIn, setSignIn] = useState(null);
+    const [login, setLogin] = useState({ email: '', password: '' });
+    const failed = (err) => (err.needsSignIn ? setSignIn({ text: err.message }) : setStatus({ error: true, text: err.message }));
 
     const load = () => {
         getTeacherAssistants()
@@ -26,10 +30,26 @@ const TeacherAssistants = () => {
                 // The next assistant is most likely for the same teacher
                 setForm(f => (f.teacher || !assistants[0]?.teacher ? f : { ...f, teacher: assistants[0].teacher.email || assistants[0].teacher.userName }));
             })
-            .catch(e => setStatus({ error: true, text: e.message }))
+            .then(() => setSignIn(null))
+            .catch(failed)
             .finally(() => setLoading(false));
     };
     useEffect(load, []);
+
+    const submitSignIn = async (e) => {
+        e.preventDefault();
+        setSaving(true);
+        try {
+            await adminSignIn(login.email, login.password);
+            setLogin({ email: '', password: '' });
+            setStatus(null);
+            load();
+        } catch (err) {
+            setSignIn({ error: true, text: err.message });
+        } finally {
+            setSaving(false);
+        }
+    };
 
     const set = (key) => (e) => setForm(f => ({ ...f, [key]: key === 'canDelete' ? e.target.checked : e.target.value }));
 
@@ -43,7 +63,7 @@ const TeacherAssistants = () => {
             setForm(f => ({ ...EMPTY, teacher: f.teacher }));
             load();
         } catch (err) {
-            setStatus({ error: true, text: err.message });
+            failed(err);
         } finally {
             setSaving(false);
         }
@@ -56,7 +76,7 @@ const TeacherAssistants = () => {
             if (done) setStatus({ text: done });
             load();
         } catch (err) {
-            setStatus({ error: true, text: err.message });
+            failed(err);
         }
     };
 
@@ -71,7 +91,7 @@ const TeacherAssistants = () => {
             await deleteTeacherAssistant(a._id);
             load();
         } catch (err) {
-            setStatus({ error: true, text: err.message });
+            failed(err);
         }
     };
 
@@ -85,6 +105,23 @@ const TeacherAssistants = () => {
                 homework, questions…) needs <strong>Can delete</strong>.
             </p>
 
+            {signIn ? (
+                <form className="notices-form" onSubmit={submitSignIn}>
+                    <p className="notices-intro" style={{ margin: 0 }}>
+                        An assistant can work as any teacher, so this page needs the <strong>platform admin account</strong> (the account whose role is Admin).
+                    </p>
+                    <label>
+                        <span>Admin email</span>
+                        <input type="email" value={login.email} onChange={e => setLogin(l => ({ ...l, email: e.target.value }))} required autoComplete="username" />
+                    </label>
+                    <label>
+                        <span>Password</span>
+                        <input type="password" value={login.password} onChange={e => setLogin(l => ({ ...l, password: e.target.value }))} required autoComplete="current-password" />
+                    </label>
+                    <p className={signIn.error ? 'notices-error' : 'notices-ok'} role="status">{signIn.text}</p>
+                    <button type="submit" disabled={saving}>{saving ? 'Signing in…' : 'Sign in'}</button>
+                </form>
+            ) : (<>
             <form className="notices-form" onSubmit={submit}>
                 <label>
                     <span>Teacher (the email or name the teacher signs in with)</span>
@@ -143,6 +180,7 @@ const TeacherAssistants = () => {
                     </table>
                 </div>
             )}
+            </>)}
         </div>
     );
 };

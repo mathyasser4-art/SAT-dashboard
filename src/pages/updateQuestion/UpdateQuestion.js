@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import RichTextEditor from '../../components/RichTextEditor/RichTextEditor';
 import getQuestionDetails from '../../api/getQuestionDetails.api'
+import DifficultySelect from '../../components/DifficultySelect/DifficultySelect'
 import updateQuestion from '../../api/updateQuestion.api'
 import addAnswerPic from '../../api/addAnswerPic.api'
 import updateAutoCorrect from '../../api/updateAutoCorrect.api'
@@ -37,6 +38,7 @@ const UpdateQuestion = () => {
     // option after choosing it keeps the two the same
     const [correctIndex, setCorrectIndex] = useState(0)
     const [questionReports, setQuestionReports] = useState([])
+    const [difficulty, setDifficulty] = useState('')
 
     const { questionID, questionTypeID, unitID, questionTypeName, subjectID } = useParams()
     const navigate = useNavigate()
@@ -62,6 +64,12 @@ const UpdateQuestion = () => {
         const correct = String(questionDetails.correctAnswer || '').trim().toLowerCase()
         setCorrectIndex(shown.findIndex(o => o != null && String(o).trim().toLowerCase() === correct))
     }, [questionDetails])
+
+    // The saved difficulty, when the question opens ('' when it has none)
+    useEffect(() => {
+        setDifficulty(questionDetails?.difficulty || '')
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [questionDetails?._id])
 
     // Strips HTML tags to check if editor content is effectively empty
     const isQuestionEmpty = (html) => !html || html.replace(/<(.|\n)*?>/g, '').trim() === ''
@@ -120,6 +128,8 @@ const UpdateQuestion = () => {
             // Every question is worth 1 mark, as on the SAT (the server saves 1 whatever is sent)
             data.append('questionPoints', 1)
             data.append('explanation', explanation)
+            // '' clears a difficulty saved before
+            data.append('difficulty', difficulty)
             updateQuestion(data, questionID, setserverOperationError, setServerOperationLoading, (val) => {
                 setQuesionAdded(val)
                 if (val) {
@@ -205,6 +215,7 @@ const UpdateQuestion = () => {
                     <p>This question is {questionDetails.autoCorrect ? 'Auto Correct' : 'Not Auto Correct'}</p>
                     {autoCorrectLoading ? <p>Waiting...</p> : <p onClick={handleUpadteAutoCorrect}>(Chanage it to {questionDetails.autoCorrect ? 'Not Auto Correct' : 'Auto Correct'})</p>}
                 </div>
+                <DifficultySelect value={difficulty} onChange={setDifficulty} />
                 <div className="question-editor-wrapper">
                     <RichTextEditor
                         value={question}

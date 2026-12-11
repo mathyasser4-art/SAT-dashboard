@@ -7,6 +7,7 @@ import addGraphQuestion from '../../api/addGraphQuestion.api';
 import correctIcon from '../../correct-icon.png'
 import '../../reusable.css';
 import './AddQuestion.css'
+import DifficultySelect from '../../components/DifficultySelect/DifficultySelect'
 
 const AddQuestion = () => {
     const [serverOperationError, setserverOperationError] = useState(null)
@@ -33,6 +34,7 @@ const AddQuestion = () => {
     const [correctIndex, setCorrectIndex] = useState(0)
     const [questionType, setQuestionType] = useState('Essay Question')
     const [autoCorrect, setAutoCorrect] = useState(false)
+    const [difficulty, setDifficulty] = useState('')
     const [mcqAnswerFrPic, setMcqAnswerFrPic] = useState()
     const [previewCorrectAP, setPreviewCorrectAP] = useState('')
     const [wrongAnswerPicFs, setWrongAnswerPicFs] = useState()
@@ -125,6 +127,8 @@ const AddQuestion = () => {
             }
             if (autoCorrect)
                 data.append('autoCorrect', true)
+            if (difficulty)
+                data.append('difficulty', difficulty)
             if (questionType === 'MCQ Question') {
                 data.append('typeOfAnswer', 'MCQ')
             } else if (questionType === 'Graph Question') {
@@ -218,6 +222,7 @@ const AddQuestion = () => {
                         <label htmlFor="berries_1">Auto Correct</label>
                     </div>
                 </fieldset>
+                <DifficultySelect value={difficulty} onChange={setDifficulty} />
                 {(previewQuestionPic) ? <img className='preview-img' src={previewQuestionPic} alt="" /> : <label>
                     <div>
                         <i className="fa fa-camera" aria-hidden="true"></i>

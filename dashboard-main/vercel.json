@@ -8,5 +8,10 @@
       "source": "/api/:path*",
       "destination": "https://sat-backend-production.up.railway.app/:path*"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "claude/**": false
+    }
+  }
 }

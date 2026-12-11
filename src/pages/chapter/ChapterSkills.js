@@ -16,7 +16,9 @@ export const skillByQuestion = (skills) => {
 // adds and removes skills. Each question's own skill is chosen on its row (Chapter.js).
 // skills: [{ title, questions }]; onSkills(skills) is called with the lesson's skills after every change
 // lastError: why the AI could not divide the lesson the last time it tried on its own (chapter.skillsError)
-const ChapterSkills = ({ chapterID, skills = [], questions = [], onSkills, lastError }) => {
+// aiOn: whether the backend sorts with the AI (SKILLS_AI=on, chapter.skillsAI). Off (it costs API money), the admin
+// writes the skills and chooses each question's skill by hand, and no AI button shows
+const ChapterSkills = ({ chapterID, skills = [], questions = [], onSkills, lastError, aiOn = false }) => {
     const [busy, setBusy] = useState('')
     const [error, setError] = useState(null)
     const [rows, setRows] = useState(null)
@@ -62,7 +64,8 @@ const ChapterSkills = ({ chapterID, skills = [], questions = [], onSkills, lastE
     const remove = (i) => setRows(rows.filter((_, at) => at !== i))
     const save = async () => {
         const removed = skills.filter(s => !rows.some(r => r.was === s.title) && countOf(s))
-        if (removed.length && !window.confirm(`${removed.map(s => `"${s.title}"`).join(', ')} ${removed.length === 1 ? 'has' : 'have'} questions. They will be sorted into the other skills the next time the lesson opens. Go on?`)) return
+        const after = aiOn ? 'They will be sorted into the other skills the next time the lesson opens.' : 'They will be under no skill until you choose one on their rows.'
+        if (removed.length && !window.confirm(`${removed.map(s => `"${s.title}"`).join(', ')} ${removed.length === 1 ? 'has' : 'have'} questions. ${after} Go on?`)) return
         if (await run('save', () => saveSkills(chapterID, rows.map(r => ({ title: r.title.trim(), was: r.was || undefined }))))) setRows(null)
     }
 
@@ -77,25 +80,36 @@ const ChapterSkills = ({ chapterID, skills = [], questions = [], onSkills, lastE
                 </p>
                 {!rows && skills.length > 0 && (
                     <div className="chapter-skills-actions">
-                        {unsorted > 0 && (
+                        {aiOn && unsorted > 0 && (
                             <button type="button" className="chapter-skills-btn primary" onClick={() => divide(false)} disabled={Boolean(busy)}>
                                 {busy === 'sort' ? loader : `Sort ${unsorted} new question${unsorted === 1 ? '' : 's'} with AI`}
                             </button>
                         )}
                         <button type="button" className="chapter-skills-btn" onClick={startEditing} disabled={Boolean(busy)}>Edit skills</button>
-                        <button type="button" className="chapter-skills-btn" onClick={() => divide(true)} disabled={Boolean(busy)}>
-                            {busy === 'redo' ? loader : 'Divide again with AI'}
-                        </button>
+                        {aiOn && (
+                            <button type="button" className="chapter-skills-btn" onClick={() => divide(true)} disabled={Boolean(busy)}>
+                                {busy === 'redo' ? loader : 'Divide again with AI'}
+                            </button>
+                        )}
                     </div>
                 )}
             </div>
 
             {error && <p className="text-error">{error}</p>}
-            {!error && lastError && !tooShort && (skills.length === 0 || unsorted > 0) && (
+            {!error && aiOn && lastError && !tooShort && (skills.length === 0 || unsorted > 0) && (
                 <p className="text-error">The AI could not divide this lesson the last time it tried: {lastError}</p>
             )}
 
-            {!rows && skills.length === 0 && (
+            {!rows && skills.length === 0 && !aiOn && (
+                <div className="chapter-skills-empty">
+                    <p className="chapter-skills-note">This lesson is not divided into skills. To divide it, add its skills, then choose each question's skill on its row.</p>
+                    <button type="button" className="chapter-skills-btn primary" onClick={() => { setError(null); setRows([{ title: '' }, { title: '' }]) }}>
+                        Add skills
+                    </button>
+                </div>
+            )}
+
+            {!rows && skills.length === 0 && aiOn && (
                 tooShort ? (
                     <p className="chapter-skills-note">A lesson needs at least {MIN_SKILL_QUESTIONS} questions to be divided into skills.</p>
                 ) : (
@@ -119,7 +133,7 @@ const ChapterSkills = ({ chapterID, skills = [], questions = [], onSkills, lastE
                 </ol>
             )}
             {!rows && unsorted > 0 && skills.length > 0 && (
-                <p className="chapter-skills-note">{unsorted} question{unsorted === 1 ? ' is' : 's are'} under no skill yet: the AI sorts {unsorted === 1 ? 'it' : 'them'} on its own soon, or choose a skill on {unsorted === 1 ? 'its' : 'their'} row.</p>
+                <p className="chapter-skills-note">{unsorted} question{unsorted === 1 ? ' is' : 's are'} under no skill yet: {aiOn ? `the AI sorts ${unsorted === 1 ? 'it' : 'them'} on its own soon, or ` : ''}choose a skill on {unsorted === 1 ? 'its' : 'their'} row.</p>
             )}
 
             {rows && (

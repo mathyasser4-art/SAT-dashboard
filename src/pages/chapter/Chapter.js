@@ -335,6 +335,7 @@ const Chapter = () => {
                 questions={(chapterDetails.questions || []).filter(Boolean)}
                 onSkills={setLessonSkills}
                 lastError={chapterDetails.skillsError}
+                aiOn={chapterDetails.skillsAI === true}
             />
             {chapterDetails.questions?.map((item, index) => {
                 return (

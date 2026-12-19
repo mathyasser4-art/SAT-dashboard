@@ -67,3 +67,10 @@ nav{
         transform: scale(1.08);
     }
 }
+
+/* The Live page's link: how many are on the website now (green, not an alert) */
+.reports-nav-badge.nav-live-badge {
+    background: #16a34a;
+    box-shadow: 0 2px 5px rgba(22, 163, 74, 0.35);
+    animation: none;
+}

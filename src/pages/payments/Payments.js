@@ -12,7 +12,8 @@ const TABS = [
     { status: 'approved', label: 'Approved' },
     { status: 'rejected', label: 'Rejected' },
 ];
-const METHODS = { instapay: 'InstaPay', vodafone_cash: 'Vodafone Cash' };
+// cash and free: a plan the admin gave by hand on the Users or Payments page
+const METHODS = { instapay: 'InstaPay', vodafone_cash: 'Vodafone Cash', cash: 'Cash', free: 'Free (no payment)' };
 const PLAN_NAMES = { monthly: 'Monthly', yearly: 'Yearly' };
 const when = (d) => d ? new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
 const day = (d) => d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';

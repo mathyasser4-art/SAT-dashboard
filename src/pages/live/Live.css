@@ -1,0 +1,17 @@
+/* The Live page (shares the Users page's styles) */
+.live-pulse { margin-right: 8px; vertical-align: middle; animation: livePulse 1.8s ease-in-out infinite; }
+@keyframes livePulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25); }
+    50% { box-shadow: 0 0 0 7px rgba(22, 163, 74, 0.05); }
+}
+@media (prefers-reduced-motion: reduce) { .live-pulse { animation: none; } }
+
+.live-device-icon { color: #566379; width: 16px; text-align: center; }
+.users-tile strong .live-device-icon { font-size: 22px; width: auto; min-width: 22px; margin-right: 8px; }
+
+.live-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 18px; }
+.live-box { padding: 4px 16px 14px; border: 1px solid #dde3ec; border-radius: 12px; background: #fff; }
+.live-pages { margin: 0; padding: 0 0 0 20px; font-size: 14px; }
+.live-pages li { padding: 4px 0; }
+.live-pages li strong { float: right; }
+.live-pages code, .live-path { font-size: 13px; background: #f1f5f9; padding: 1px 6px; border-radius: 4px; word-break: break-all; }

@@ -9,6 +9,7 @@ import UpdateQuestion from './pages/updateQuestion/UpdateQuestion'
 import Subject from './pages/subject/Subject'
 import School from './pages/school/School'
 import Users from './pages/users/Users'
+import Live from './pages/live/Live'
 import Notices from './pages/notices/Notices'
 import Assistants from './pages/assistants/Assistants'
 import Feedback from './pages/feedback/Feedback'
@@ -33,6 +34,7 @@ function App() {
         <Route path='/reportedQuestions' element={<ReportedQuestions />} />
         <Route path='/school' element={<School />} />
         <Route path='/users' element={<Users />} />
+        <Route path='/live' element={<Live />} />
         <Route path='/notices' element={<Notices />} />
         <Route path='/assistants' element={<Assistants />} />
         <Route path='/feedback' element={<Feedback />} />

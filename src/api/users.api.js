@@ -1,16 +1,12 @@
 // The Users and Live pages (backend: src/services/userStats.js, userAdmin.js, presence.js)
 
-// Sends the admin's login token when there is one. A token that has expired is retried without it,
-// the way the dashboard's other pages call the backend.
+// The admin's login is added to every request (src/apiBase.js)
 const request = async (method, url, body) => {
-    const token = localStorage.getItem('O_authDB') || ''
-    const send = (withToken) => fetch(url, {
+    const response = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json', ...(withToken ? { authrization: `pracYas09${token}` } : {}) },
+        headers: { 'Content-Type': 'application/json' },
         body: body ? JSON.stringify(body) : undefined,
     })
-    let response = await send(!!token)
-    if (token && [401, 403, 404].includes(response.status)) response = await send(false)
     const data = await response.json().catch(() => null)
     if (!response.ok || !data || data.message !== 'success') {
         throw new Error((data && data.message) || `Request failed (${response.status})`)

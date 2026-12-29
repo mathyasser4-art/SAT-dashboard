@@ -1,26 +1,25 @@
-const URL = '/api/admin/login'
-
-const login = (userData, setServerError, setLoading) => {
-    setLoading(true)
-    fetch(`${URL}`, {
+// Resolves to the login's token, or rejects with the reason in words
+const login = async (email, password) => {
+    const response = await fetch('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(userData)
+        body: JSON.stringify({ email, password }),
+    }).catch(() => {
+        throw new Error('The server did not answer. Check your internet connection and try again.')
     })
-        .then((response) => response.json())
-        .then((responseJson) => {
-            if (responseJson.message === 'success') {
-                localStorage.setItem('O_authDB', responseJson.userToken)
-                window.location.reload();
-            } else {
-                setServerError(responseJson.message)
-                setLoading(false)
-            }
-        })
-        .catch((error) => {
-            setServerError(error.message)
-            setLoading(false)
-        });
+    const data = await response.json().catch(() => null)
+    if (!data || data.message !== 'success' || !data.userToken) {
+        throw new Error((data && WORDS[data.message]) || (data && data.message) || 'The server did not answer. Please try again.')
+    }
+    return data.userToken
 }
 
-export default login;
+// The backend's short messages, for the person signing in
+const WORDS = {
+    'wrong password': 'The password is not right.',
+    'this email is not registered': 'No account has this email.',
+    'You do not have access to complete this operation': 'This account is not an admin account.',
+    'this account is not verify': 'This account has not been verified yet.',
+}
+
+export default login

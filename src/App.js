@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Routes, Route, Navigate } from "react-router-dom";
 import Navbar from './components/navbar/Navbar'
 import QuestionType from './pages/questionType/QuestionType'
@@ -16,8 +16,15 @@ import Feedback from './pages/feedback/Feedback'
 import Payments from './pages/payments/Payments'
 import DiscountCodes from './pages/discountCodes/DiscountCodes'
 import ReportedQuestions from './pages/reportedQuestions/ReportedQuestions'
+import Login from './pages/login/Login'
+import { getToken, onSessionChange } from './session'
 
 function App() {
+  // Nothing of the dashboard opens without the admin's login (session.js)
+  const [token, setToken] = useState(getToken);
+  useEffect(() => onSessionChange(() => setToken(getToken())), []);
+  if (!token) return <Login />;
+
   return (
     <>
       <Navbar />

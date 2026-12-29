@@ -4,11 +4,10 @@ import getChapter from '../../api/getChapter.api'
 import updateChapter from '../../api/updateChapter.api'
 import deleteQuestion from '../../api/deleteQuestion.api'
 import deleteChapter from '../../api/deleteChapter.api'
-import getQuestionDetails from '../../api/getQuestionDetails.api'
 import getSystem from '../../api/getSystem.api'
 import getUnit from '../../api/getUnit.api'
 import { copyQuestion } from '../../api/copyQuestion.api'
-import updateQuestion from '../../api/updateQuestion.api'
+import { moveQuestion } from '../../api/moveQuestion.api'
 import getReportedQuestions from '../../api/getReportedQuestions.api'
 import { moveQuestionToSkill } from '../../api/chapterSkills.api'
 import ChapterSkills, { skillByQuestion } from './ChapterSkills'
@@ -154,48 +153,6 @@ const Chapter = () => {
         setDestinationUnitsLoading(false)
     }
 
-    const buildQuestionUpdateData = (questionDetails) => {
-        const data = new FormData()
-        data.append('question', questionDetails.question)
-        // Every question is worth 1 mark, as on the SAT
-        data.append('questionPoints', 1)
-        data.append('chapter', destinationChapterID)
-
-        if (questionDetails.typeOfAnswer === 'Essay') {
-            questionDetails.answer?.forEach(item => {
-                data.append('answer', item)
-            })
-        }
-
-        if (questionDetails.typeOfAnswer === 'MCQ') {
-            data.append('correctAnswer', questionDetails.correctAnswer || questionDetails.wrongAnswer?.[0] || '')
-            questionDetails.wrongAnswer?.forEach(item => {
-                data.append('wrongAnswer', item)
-            })
-        }
-
-        return data
-    }
-
-    const getFullQuestionDetails = (selectedQuestionID) => {
-        return new Promise((resolve, reject) => {
-            getQuestionDetails(
-                selectedQuestionID,
-                questionData => resolve(questionData),
-                () => { },
-                () => { },
-                () => { },
-                () => { },
-                () => { },
-                () => { },
-                () => { },
-                () => { },
-                () => { }
-            )
-            setTimeout(() => reject(new Error('Failed to load the question details.')), 12000)
-        })
-    }
-
     const validateDestination = () => {
         if (!questionToMove?._id) {
             setserverOperationError('Choose a question first.')
@@ -226,26 +183,18 @@ const Chapter = () => {
 
     const handleMoveQuestion = async () => {
         if (!validateDestination()) return
+        // The window opens on the lesson the question is in
+        if (destinationChapterID === chapterID) {
+            setserverOperationError('The question is already here. Choose another chapter or exam to move it to.')
+            return
+        }
 
         try {
             setServerOperationLoading(true)
             setserverOperationError(null)
 
-            const selectedQuestion = await getFullQuestionDetails(questionToMove._id)
-            const data = buildQuestionUpdateData(selectedQuestion)
-
-            await new Promise((resolve, reject) => {
-                updateQuestion(
-                    data,
-                    questionToMove._id,
-                    error => {
-                        if (error) reject(new Error(error))
-                    },
-                    setServerOperationLoading,
-                    () => resolve()
-                )
-            })
-
+            await moveQuestion(questionToMove._id, chapterID, destinationChapterID)
+            setServerOperationLoading(false)
             closeMoveCopyPopup()
             getchapterDetails()
         } catch (error) {

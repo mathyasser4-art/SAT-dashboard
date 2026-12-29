@@ -323,3 +323,44 @@
         padding: 6rem 1rem;
     }
 }
+
+/* The questions' explanation videos (ChapterVideos.js), in the same card as the skills */
+.chapter-videos textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    color: #1e293b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.chapter-videos-errors {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: #b91c1c;
+    font-size: 0.9rem;
+}
+
+/* A question's number on the website, used in the video links' list, and the video it has */
+.question-number {
+    flex-shrink: 0;
+    min-width: 1.6rem;
+    color: #64748b;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.question-video-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    color: #1d4ed8;
+    font-size: 0.85rem;
+    font-weight: 600;
+}

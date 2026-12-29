@@ -8,6 +8,7 @@ import correctIcon from '../../correct-icon.png'
 import '../../reusable.css';
 import './AddQuestion.css'
 import DifficultySelect from '../../components/DifficultySelect/DifficultySelect'
+import VideoLinkInput from '../../components/VideoLink/VideoLinkInput'
 
 const AddQuestion = () => {
     const [serverOperationError, setserverOperationError] = useState(null)
@@ -16,6 +17,7 @@ const AddQuestion = () => {
     const [question, setQuestion] = useState('')
     const [answer, setAnswer] = useState('')
     const [explanation, setExplanation] = useState('')
+    const [videoUrl, setVideoUrl] = useState('')
     const [allAnswer, setAllAnswer] = useState([])
     const [questionPic, setQuestionPic] = useState()
     const [answerPic, setAnswerPic] = useState()
@@ -129,6 +131,8 @@ const AddQuestion = () => {
                 data.append('autoCorrect', true)
             if (difficulty)
                 data.append('difficulty', difficulty)
+            if (videoUrl.trim())
+                data.append('videoUrl', videoUrl.trim())
             if (questionType === 'MCQ Question') {
                 data.append('typeOfAnswer', 'MCQ')
             } else if (questionType === 'Graph Question') {
@@ -169,6 +173,7 @@ const AddQuestion = () => {
     const newQuestion = () => {
         setQuestion('')
         setExplanation('')
+        setVideoUrl('')
         setQuesionFullAdded(false)
         setAnswer('')
         setAllAnswer([])
@@ -318,6 +323,7 @@ const AddQuestion = () => {
                     />
                 </div>
 
+                <VideoLinkInput value={videoUrl} onChange={setVideoUrl} />
                 <p style={{ color: '#64748b', fontSize: '14px', margin: '4px 0 12px' }}>Every question is worth 1 mark, as on the SAT.</p>
                 <div className="d-flex">
                     <button className='button' onClick={addNewQuestion}>{(serverOperationLoading) ? <span className="button-loader"></span> : 'Add'}</button>

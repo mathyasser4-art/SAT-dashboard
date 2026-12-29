@@ -12,6 +12,7 @@ import updateQuestion from '../../api/updateQuestion.api'
 import getReportedQuestions from '../../api/getReportedQuestions.api'
 import { moveQuestionToSkill } from '../../api/chapterSkills.api'
 import ChapterSkills, { skillByQuestion } from './ChapterSkills'
+import ChapterVideos from './ChapterVideos';
 import '../../reusable.css'
 import './Chapter.css'
 
@@ -184,6 +185,11 @@ const Chapter = () => {
             data.append('typeOfAnswer', 'Graph')
         }
 
+        // The copy keeps the question's explanation video
+        if (questionDetails.videoUrl) {
+            data.append('videoUrl', questionDetails.videoUrl)
+        }
+
         return data
     }
 
@@ -306,6 +312,11 @@ const Chapter = () => {
     const lessonSkills = chapterDetails.skills || []
     const skillOf = skillByQuestion(lessonSkills)
     const setLessonSkills = (skills) => setChapterDetails(details => ({ ...details, skills, skillsError: undefined }))
+    // The videos of all the lesson's questions after a save (ChapterVideos.js)
+    const setLessonVideos = (videos) => setChapterDetails(details => {
+        const urls = new Map(videos.map(v => [v.question, v.videoUrl]))
+        return { ...details, questions: (details.questions || []).map(q => (q ? { ...q, videoUrl: urls.get(q._id) } : q)) }
+    })
     const chooseQuestionSkill = (questionId, title) => {
         if (!title) return
         moveQuestionToSkill(chapterID, questionId, title)
@@ -337,6 +348,11 @@ const Chapter = () => {
                 lastError={chapterDetails.skillsError}
                 aiOn={chapterDetails.skillsAI === true}
             />
+            <ChapterVideos
+                chapterID={chapterID}
+                questions={(chapterDetails.questions || []).filter(Boolean)}
+                onVideos={setLessonVideos}
+            />
             {chapterDetails.questions?.map((item, index) => {
                 return (
                     <div key={item._id} className='question d-flex justify-content-space-between align-items-center'>
@@ -364,9 +380,16 @@ const Chapter = () => {
                                     <span>Needs Revision</span>
                                 </Link>
                             )}
+                            <span className='question-number'>{index + 1}</span>
                             <div className='question-text' dangerouslySetInnerHTML={{ __html: item.question }} />
                         </div>
                         <div className='question-actions'>
+                            {item.videoUrl && (
+                                <a className='question-video-link' href={item.videoUrl} target='_blank' rel='noopener noreferrer' title="Open this question's video">
+                                    <i className="fa fa-play-circle" aria-hidden="true"></i>
+                                    <span>Video</span>
+                                </a>
+                            )}
                             {lessonSkills.length > 0 && (
                                 <select
                                     className={`question-skill-select ${skillOf.has(item._id) ? '' : 'is-none'}`}

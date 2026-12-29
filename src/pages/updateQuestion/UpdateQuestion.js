@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import RichTextEditor from '../../components/RichTextEditor/RichTextEditor';
 import getQuestionDetails from '../../api/getQuestionDetails.api'
 import DifficultySelect from '../../components/DifficultySelect/DifficultySelect'
+import VideoLinkInput from '../../components/VideoLink/VideoLinkInput'
 import updateQuestion from '../../api/updateQuestion.api'
 import addAnswerPic from '../../api/addAnswerPic.api'
 import updateAutoCorrect from '../../api/updateAutoCorrect.api'
@@ -22,6 +23,7 @@ const UpdateQuestion = () => {
     const [question, setQuestion] = useState('')
     const [answer, setAnswer] = useState('')
     const [explanation, setExplanation] = useState('')
+    const [videoUrl, setVideoUrl] = useState('')
     const [allAnswer, setAllAnswer] = useState([])
     const [questionPic, setQuestionPic] = useState()
     const [answerPic, setAnswerPic] = useState()
@@ -65,9 +67,10 @@ const UpdateQuestion = () => {
         setCorrectIndex(shown.findIndex(o => o != null && String(o).trim().toLowerCase() === correct))
     }, [questionDetails])
 
-    // The saved difficulty, when the question opens ('' when it has none)
+    // The saved difficulty and video, when the question opens ('' when it has none)
     useEffect(() => {
         setDifficulty(questionDetails?.difficulty || '')
+        setVideoUrl(questionDetails?.videoUrl || '')
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [questionDetails?._id])
 
@@ -130,6 +133,8 @@ const UpdateQuestion = () => {
             data.append('explanation', explanation)
             // '' clears a difficulty saved before
             data.append('difficulty', difficulty)
+            // '' takes off the video saved before
+            data.append('videoUrl', videoUrl.trim())
             updateQuestion(data, questionID, setserverOperationError, setServerOperationLoading, (val) => {
                 setQuesionAdded(val)
                 if (val) {
@@ -298,6 +303,7 @@ const UpdateQuestion = () => {
                         placeholder="Type question explanation and model solution here. Click Σ to insert a math formula visually."
                     />
                 </div>
+                <VideoLinkInput value={videoUrl} onChange={setVideoUrl} />
                 <p style={{ color: '#64748b', fontSize: '14px', margin: '4px 0 12px' }}>Every question is worth 1 mark, as on the SAT.</p>
                 {(questionType == 'Graph') ? <div className="d-flex">
                     <img className='graph-preview graph-preview-fs' src={questionDetails.correctPicAnswer} alt="" />

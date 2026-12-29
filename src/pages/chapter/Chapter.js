@@ -7,7 +7,7 @@ import deleteChapter from '../../api/deleteChapter.api'
 import getQuestionDetails from '../../api/getQuestionDetails.api'
 import getSystem from '../../api/getSystem.api'
 import getUnit from '../../api/getUnit.api'
-import addQuestion from '../../api/addQuestion.api'
+import { copyQuestion } from '../../api/copyQuestion.api'
 import updateQuestion from '../../api/updateQuestion.api'
 import getReportedQuestions from '../../api/getReportedQuestions.api'
 import { moveQuestionToSkill } from '../../api/chapterSkills.api'
@@ -154,45 +154,6 @@ const Chapter = () => {
         setDestinationUnitsLoading(false)
     }
 
-    const cloneQuestionData = (questionDetails) => {
-        const data = new FormData()
-        data.append('question', questionDetails.question)
-        // Every question is worth 1 mark, as on the SAT
-        data.append('questionPoints', 1)
-        data.append('chapter', destinationChapterID)
-        data.append('index', 'last')
-
-        if (questionDetails.questionPic) {
-            data.append('questionPicUrl', questionDetails.questionPic)
-        }
-
-        if (questionDetails.typeOfAnswer === 'Essay') {
-            questionDetails.answer?.forEach(item => {
-                data.append('answer', item)
-            })
-        }
-
-        if (questionDetails.typeOfAnswer === 'MCQ') {
-            data.append('typeOfAnswer', 'MCQ')
-            data.append('correctAnswer', questionDetails.correctAnswer || questionDetails.wrongAnswer?.[0] || '')
-            data.append('autoCorrect', questionDetails.autoCorrect ? 'true' : 'false')
-            questionDetails.wrongAnswer?.forEach(item => {
-                data.append('wrongAnswer', item)
-            })
-        }
-
-        if (questionDetails.typeOfAnswer === 'Graph') {
-            data.append('typeOfAnswer', 'Graph')
-        }
-
-        // The copy keeps the question's explanation video
-        if (questionDetails.videoUrl) {
-            data.append('videoUrl', questionDetails.videoUrl)
-        }
-
-        return data
-    }
-
     const buildQuestionUpdateData = (questionDetails) => {
         const data = new FormData()
         data.append('question', questionDetails.question)
@@ -254,23 +215,8 @@ const Chapter = () => {
             setServerOperationLoading(true)
             setserverOperationError(null)
 
-            const selectedQuestion = await getFullQuestionDetails(questionToMove._id)
-            const data = cloneQuestionData(selectedQuestion)
-
-            await new Promise((resolve, reject) => {
-                addQuestion(
-                    data,
-                    error => {
-                        if (error) reject(new Error(error))
-                    },
-                    setServerOperationLoading,
-                    () => resolve(),
-                    () => { },
-                    selectedQuestion.typeOfAnswer,
-                    () => resolve()
-                )
-            })
-
+            await copyQuestion(questionToMove._id, destinationChapterID)
+            setServerOperationLoading(false)
             closeMoveCopyPopup()
         } catch (error) {
             setserverOperationError(error.message || 'Failed to copy the question.')

@@ -5,7 +5,7 @@ import { signedIn, signedOutMessage } from '../../session'
 import '../../reusable.css'
 import './Login.css'
 
-// Shown in place of every page until an admin signs in; then the page that was asked for opens
+// Shown in place of every page while the backend asks for a login; signing in opens the page that was asked for
 const Login = () => {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')

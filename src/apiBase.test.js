@@ -65,6 +65,24 @@ describe('the login', () => {
         expect(localStorage.getItem(KEY)).toBeNull()
     })
 
+    test('with an ended login the request goes again without it, also when the API file had put it there', async () => {
+        localStorage.setItem(KEY, 'abc')
+        jest.resetModules()
+        const { install } = require('./apiBase')
+        const sent = []
+        const win = { fetch: (url, init) => {
+            const headers = new Headers(init.headers)
+            sent.push({ headers, body: init.body })
+            return Promise.resolve({ status: headers.has('authrization') || headers.has('authorization') ? 401 : 200 })
+        } }
+        install(win)
+        const response = await win.fetch('/api/report/all', { method: 'PUT', headers: { authrization: 'pracYas09abc', Authorization: 'Bearer abc' }, body: '{"a":1}' })
+        expect(response.status).toBe(200)
+        expect(sent).toHaveLength(2)
+        expect(sent[1].body).toBe('{"a":1}')
+        expect(require('./session').loginNeeded()).toBe(false)
+    })
+
     test('a late answer to an old login does not drop the new one', async () => {
         localStorage.setItem(KEY, 'old')
         jest.resetModules()

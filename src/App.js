@@ -17,13 +17,13 @@ import Payments from './pages/payments/Payments'
 import DiscountCodes from './pages/discountCodes/DiscountCodes'
 import ReportedQuestions from './pages/reportedQuestions/ReportedQuestions'
 import Login from './pages/login/Login'
-import { getToken, onSessionChange } from './session'
+import { loginNeeded, onSessionChange } from './session'
 
 function App() {
-  // Nothing of the dashboard opens without the admin's login (session.js)
-  const [token, setToken] = useState(getToken);
-  useEffect(() => onSessionChange(() => setToken(getToken())), []);
-  if (!token) return <Login />;
+  // The sign-in page shows only when the backend asks for a login (session.js)
+  const [closed, setClosed] = useState(loginNeeded);
+  useEffect(() => onSessionChange(() => setClosed(loginNeeded())), []);
+  if (closed) return <Login />;
 
   return (
     <>

@@ -4,7 +4,7 @@ import logo from '../../satarea_logo.svg'
 import getReportSummary from '../../api/getReportSummary.api';
 import { getPendingCount } from '../../api/payments.api';
 import { getOnlineCount } from '../../api/users.api';
-import { signOut } from '../../session';
+import { getToken, onSessionChange, signOut } from '../../session';
 import '../../reusable.css'
 import './Navbar.css'
 
@@ -12,6 +12,8 @@ const Navbar = () => {
     const [pendingReportsCount, setPendingReportsCount] = useState(0);
     const [pendingPayments, setPendingPayments] = useState(0);
     const [online, setOnline] = useState(null);
+    const [signedIn, setSignedIn] = useState(() => Boolean(getToken()));
+    useEffect(() => onSessionChange(() => setSignedIn(Boolean(getToken()))), []);
 
     useEffect(() => {
         const refreshPayments = () => getPendingCount().then(setPendingPayments).catch(() => {});
@@ -61,7 +63,7 @@ const Navbar = () => {
                     </Link>
                     <Link to={'/users'} title="Users: counts, plans, premium accounts and free trials"><i className="fa fa-user" aria-hidden="true"></i></Link>
                     <Link to={'/school'}><i className="fa fa-graduation-cap" aria-hidden="true"></i></Link>
-                    <button type="button" className="nav-sign-out" onClick={signOut}>Sign out</button>
+                    {signedIn && <button type="button" className="nav-sign-out" onClick={signOut}>Sign out</button>}
                 </div>
             </div>
         </nav>
